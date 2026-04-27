@@ -16,8 +16,9 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 
+// 1. FIXED: Changed Home href from '/' to '/dashboard'
 const navItems = [
-  { icon: Home, label: 'Home', href: '/' },
+  { icon: Home, label: 'Home', href: '/dashboard' },
   { icon: Calendar, label: 'Tasks', href: '/tasks' },
   { icon: Bell, label: 'Notifications', href: '/notifications' },
   { icon: User, label: 'Profile', href: '/profile' },
@@ -26,11 +27,16 @@ const navItems = [
 export function DesktopSidebar() {
   const pathname = usePathname()
 
+  // 2. ADDED: Logic to hide the sidebar on auth pages
+  const isAuthPage = pathname === '/' || pathname === '/register' || pathname === '/forgot-password'
+  if (isAuthPage) return null
+
   return (
     <Sidebar className="hidden md:flex">
       <SidebarHeader className="border-b border-border">
+        {/* FIXED: Changed logo link from '/' to '/dashboard' */}
         <Link
-          href="/"
+          href="/dashboard"
           className="flex items-center gap-2 px-4 py-4 font-bold text-lg text-primary"
         >
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">

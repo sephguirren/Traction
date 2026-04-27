@@ -1,10 +1,16 @@
 'use client'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { useTheme } from 'next-themes'
+// import { supabase } from '@/lib/supabase' // Uncomment this when Supabase is ready
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Settings, LogOut, Edit2, Zap } from 'lucide-react'
+import { Settings, LogOut, Edit2 } from 'lucide-react'
 
 const stats = [
   { label: 'Tasks Completed', value: '24', color: 'text-green-600' },
@@ -20,8 +26,37 @@ const categories = [
 ]
 
 export default function ProfilePage() {
+  const router = useRouter()
+  const [isSigningOut, setIsSigningOut] = useState(false)
+  
+  // Dark mode hooks
+  const { theme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  // Wait until mounted to avoid hydration mismatch
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const handleSignOut = async () => {
+    setIsSigningOut(true)
+    
+    // TODO: Uncomment this when you connect your Supabase backend
+    // const { error } = await supabase.auth.signOut()
+    // if (error) {
+    //   console.error('Error signing out:', error.message)
+    //   setIsSigningOut(false)
+    //   return
+    // }
+
+    // Simulate network delay for now, then redirect to the login page
+    setTimeout(() => {
+      router.push('/')
+    }, 500)
+  }
+
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <div className="w-full max-w-3xl mx-auto px-4 py-6 space-y-6 mb-20 md:mb-6">
       {/* Profile Header Card */}
       <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
         <CardContent className="p-6">
@@ -29,11 +64,11 @@ export default function ProfilePage() {
             <div className="flex items-start gap-4">
               <Avatar className="w-16 h-16">
                 <AvatarImage src="https://github.com/shadcn.png" />
-                <AvatarFallback>AJ</AvatarFallback>
+                <AvatarFallback>MG</AvatarFallback>
               </Avatar>
               <div>
-                <h1 className="text-2xl font-bold text-foreground">Alex Johnson</h1>
-                <p className="text-sm text-muted-foreground">alex.johnson@example.com</p>
+                <h1 className="text-2xl font-bold text-foreground">Mark</h1>
+                <p className="text-sm text-muted-foreground">mark@example.com</p>
                 <div className="flex gap-2 mt-2">
                   <Badge variant="secondary">Pro Member</Badge>
                   <Badge variant="outline">Verified</Badge>
@@ -121,6 +156,8 @@ export default function ProfilePage() {
                 <input
                   type="checkbox"
                   className="w-4 h-4 cursor-pointer"
+                  checked={mounted ? theme === 'dark' : false}
+                  onChange={(e) => setTheme(e.target.checked ? 'dark' : 'light')}
                 />
               </div>
             </div>
@@ -132,21 +169,26 @@ export default function ProfilePage() {
       <div>
         <h2 className="text-lg font-semibold text-foreground mb-4">Account</h2>
         <div className="space-y-2">
-          <Button variant="outline" className="w-full justify-start gap-2">
-            <Settings className="w-4 h-4" />
-            Account Settings
+          
+          {/* 1. Account Settings Button (Now acts as a link to /settings) */}
+          <Button variant="outline" className="w-full justify-start gap-2" asChild>
+            <Link href="/settings">
+              <Settings className="w-4 h-4" />
+              Account Settings
+            </Link>
           </Button>
-          <Button variant="outline" className="w-full justify-start gap-2">
-            <Zap className="w-4 h-4" />
-            Upgrade to Premium
-          </Button>
+
+          {/* 2. Sign Out Button (Now triggers handleSignOut) */}
           <Button
             variant="outline"
             className="w-full justify-start gap-2 text-destructive hover:text-destructive"
+            onClick={handleSignOut}
+            disabled={isSigningOut}
           >
             <LogOut className="w-4 h-4" />
-            Sign Out
+            {isSigningOut ? 'Signing Out...' : 'Sign Out'}
           </Button>
+
         </div>
       </div>
     </div>

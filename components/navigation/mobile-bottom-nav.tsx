@@ -6,8 +6,9 @@ import { Home, Calendar, Bell, User, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+// 1. FIXED: Changed Home href from '/' to '/dashboard'
 const navItems = [
-  { icon: Home, label: 'Home', href: '/' },
+  { icon: Home, label: 'Home', href: '/dashboard' },
   { icon: Calendar, label: 'Tasks', href: '/tasks' },
   { icon: Bell, label: 'Notifications', href: '/notifications' },
   { icon: User, label: 'Profile', href: '/profile' },
@@ -16,8 +17,12 @@ const navItems = [
 export function MobileBottomNav() {
   const pathname = usePathname()
 
+  // 2. ADDED: Logic to hide the bottom nav on auth pages
+  const isAuthPage = pathname === '/' || pathname === '/register' || pathname === '/forgot-password'
+  if (isAuthPage) return null
+
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-border md:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-border md:hidden z-50">
       <div className="flex items-center justify-around h-20">
         {navItems.slice(0, 2).map((item) => (
           <Link
